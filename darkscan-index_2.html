@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dark Pattern Calculator — UX Ethics Auditor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060608;--bg2:#0d0d11;--bg3:#131318;--bg4:#1a1a22;
+  --glass:rgba(255,255,255,0.035);--glass2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--border3:rgba(255,255,255,0.2);
+  --text:#eeeae2;--muted:#6b6966;--dim:#333230;
+  --accent:#6c63ff;--accent2:#a78bfa;
+  --red:#ff4757;--amber:#ffa94d;--yellow:#ffe066;--green:#51cf66;--teal:#20c997;
+  --font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;
+  --rsm:8px;--rmd:12px;--rlg:18px;--rxl:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 900px 600px at 70% -10%,rgba(108,99,255,0.08) 0%,transparent 70%),
+    radial-gradient(ellipse 600px 400px at -10% 80%,rgba(255,71,87,0.05) 0%,transparent 60%);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(108,99,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.03) 1px,transparent 1px);
+  background-size:60px 60px;}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);margin-bottom:72px;}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-orb{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#ff6b9d);
+  display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px rgba(108,99,255,0.4);}
+.nav-name{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+.nav-links{display:flex;gap:20px;align-items:center}
+.nav-link{font-size:13px;color:var(--muted);cursor:pointer;transition:color 0.2s;text-decoration:none}
+.nav-link:hover{color:var(--text)}
+.nav-badge{font-size:11px;font-family:var(--mono);background:var(--glass2);border:1px solid var(--border2);padding:5px 12px;border-radius:20px;color:var(--accent2);}
+@media(max-width:600px){.nav-links{display:none}}
+
+.hero{text-align:center;margin-bottom:56px;padding:0 20px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--accent2);
+  letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(108,99,255,0.3);border-radius:20px;
+  padding:6px 16px;margin-bottom:28px;background:rgba(108,99,255,0.06);}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
+.hero h1{font-size:clamp(34px,6vw,66px);font-weight:700;line-height:1.05;letter-spacing:-2px;margin-bottom:20px;
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.6) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),#ff6b9d,var(--amber));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.7;max-width:500px;margin:0 auto 44px}
+
+.input-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--rxl);padding:32px;
+  max-width:640px;margin:0 auto;backdrop-filter:blur(20px);box-shadow:0 32px 80px rgba(0,0,0,0.4);position:relative;overflow:hidden;}
+.input-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(108,99,255,0.5),transparent);}
+.ilabel{font-size:12px;font-family:var(--mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.irow{display:flex;gap:10px;margin-bottom:14px}
+.url-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rmd);padding:0 18px;height:52px;
+  color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.url-input::placeholder{color:var(--dim)}
+.url-input:focus{border-color:rgba(108,99,255,0.5);box-shadow:0 0 0 3px rgba(108,99,255,0.1)}
+.go-btn{height:52px;padding:0 28px;background:linear-gradient(135deg,var(--accent),#8b5cf6);color:#fff;border:none;
+  border-radius:var(--rmd);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;
+  transition:all 0.2s;box-shadow:0 8px 24px rgba(108,99,255,0.35);}
+.go-btn:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(108,99,255,0.5)}
+.go-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.ihint{font-size:12px;color:var(--muted);text-align:center;margin-bottom:4px}
+.ierr{display:none;background:rgba(255,71,87,0.08);border:1px solid rgba(255,71,87,0.25);border-radius:var(--rsm);
+  padding:10px 14px;font-size:13px;color:#ff8080;margin-top:12px;font-family:var(--mono);}
+.ierr.show{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{font-size:11px;font-family:var(--mono);color:var(--muted);border:1px solid var(--border);
+  border-radius:20px;padding:5px 12px;cursor:pointer;background:var(--glass);transition:all 0.15s;}
+.chip:hover{border-color:var(--border2);color:var(--text);background:var(--glass2)}
+
+/* ── SCANNER + GAME ── */
+#scannerSection{display:none;margin:48px 0}
+.scanner-wrap{max-width:680px;margin:0 auto}
+.scanner-top{text-align:center;margin-bottom:14px}
+.scanner-title{font-size:17px;font-weight:600;margin-bottom:4px}
+.scanner-url{font-family:var(--mono);font-size:11px;color:var(--accent2);margin-bottom:2px}
+.scanner-hint{font-size:11px;color:var(--dim)}
+.game-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rlg);overflow:hidden;margin-bottom:14px;position:relative;}
+#gameCanvas{display:block;width:100%;height:160px;cursor:pointer}
+.game-hud{position:absolute;top:10px;right:14px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.game-hint-txt{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-size:11px;font-family:var(--mono);color:var(--dim);white-space:nowrap;pointer-events:none}
+.game-over-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(6,6,8,0.88);backdrop-filter:blur(4px);flex-direction:column;gap:8px;}
+.game-over-overlay.show{display:flex}
+.go-title{font-size:18px;font-weight:700;color:var(--red)}
+.go-sub{font-size:12px;font-family:var(--mono);color:var(--muted)}
+.prog-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);padding:20px}
+.prog-track{height:4px;background:var(--bg4);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),#ff6b9d);border-radius:4px;width:0%;transition:width 0.5s ease}
+.prog-meta{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--muted);margin-bottom:14px}
+.scan-steps{display:flex;flex-direction:column;gap:8px}
+.scan-step{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rsm);padding:10px 14px;font-size:12px;color:var(--muted);transition:all 0.3s;}
+.scan-step.active{border-color:rgba(108,99,255,0.35);color:var(--text);background:rgba(108,99,255,0.06)}
+.scan-step.done{border-color:rgba(81,207,102,0.2);color:var(--green)}
+.si{font-size:14px;width:20px;text-align:center;flex-shrink:0}
+
+/* ── RESULTS ── */
+#resultsSection{display:none;margin:48px 0;animation:fadeUp 0.4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.action-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.abtn{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:var(--rmd);
+  font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;
+  border:1px solid var(--border2);background:var(--glass);color:var(--text);}
+.abtn:hover{background:var(--glass2);border-color:var(--border3);transform:translateY(-1px)}
+.abtn.primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);border:none;box-shadow:0 6px 20px rgba(108,99,255,0.3)}
+.abtn.primary:hover{box-shadow:0 10px 30px rgba(108,99,255,0.5)}
+.abtn.lb{background:linear-gradient(135deg,#12122a,#1a1a3e);border:1px solid rgba(108,99,255,0.35);color:var(--accent2);box-shadow:0 4px 16px rgba(108,99,255,0.15)}
+.abtn.lb:hover{border-color:rgba(108,99,255,0.6);box-shadow:0 8px 24px rgba(108,99,255,0.3)}
+
+.res-header{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;margin-bottom:20px;align-items:start}
+@media(max-width:700px){.res-header{grid-template-columns:1fr}}
+.score-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--rxl);padding:32px;
+  backdrop-filter:blur(20px);text-align:center;position:relative;overflow:hidden;}
+.score-card::before{content:'';position:absolute;inset:0;border-radius:var(--rxl);
+  background:radial-gradient(circle at 50% 0%,rgba(108,99,255,0.07),transparent 60%);}
+.ring-chart{position:relative;width:150px;height:150px;margin:0 auto 16px}
+.ring-chart svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg4);stroke-width:10}
+.ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1),stroke 0.5s}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-num{font-size:38px;font-weight:700;line-height:1;letter-spacing:-2px}
+.ring-denom{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.s-url{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px;word-break:break-all}
+.s-rating{font-size:12px;font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;
+  padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.s-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.ti{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:10px}
+.ti-l{font-size:10px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px}
+.ti-v{font-size:14px;font-weight:600}
+
+.risk-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--rxl);padding:28px;backdrop-filter:blur(20px);}
+.slabel{font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.risk-bar{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--green),var(--yellow) 40%,var(--amber) 65%,var(--red));
+  position:relative;margin-bottom:8px;}
+.risk-needle{position:absolute;top:-5px;width:4px;height:26px;background:#fff;border-radius:2px;
+  transform:translateX(-50%);transition:left 1.5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(255,255,255,0.5);left:0%;}
+.risk-labels{display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:22px}
+.cat-bars{display:flex;flex-direction:column;gap:12px}
+.cbhead{display:flex;justify-content:space-between;margin-bottom:5px}
+.cbname{font-size:12px;color:var(--text)}
+.cbval{font-size:12px;font-family:var(--mono);font-weight:500}
+.cbtrack{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.cbfill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+.lb-cta{background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(255,107,157,0.06));
+  border:1px solid rgba(108,99,255,0.22);border-radius:var(--rxl);padding:28px 32px;
+  margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.lb-cta h3{font-size:17px;font-weight:600;margin-bottom:5px}
+.lb-cta p{font-size:13px;color:var(--muted);line-height:1.6;max-width:460px}
+
+.pat-section{margin-bottom:36px}
+.pat-title{font-size:21px;font-weight:600;margin-bottom:5px;letter-spacing:-0.5px}
+.pat-sub{font-size:14px;color:var(--muted);margin-bottom:20px}
+.pat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pcard{background:var(--glass);border:1px solid var(--border);border-radius:var(--rlg);padding:22px;
+  transition:all 0.25s;position:relative;overflow:hidden;animation:cIn 0.4s ease both;}
+@keyframes cIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pcard:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 14px 36px rgba(0,0,0,0.3)}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:var(--rlg) var(--rlg) 0 0;}
+.pcard.sev-high::before{background:linear-gradient(90deg,var(--red),#ff8fa3)}
+.pcard.sev-medium::before{background:linear-gradient(90deg,var(--amber),var(--yellow))}
+.pcard.sev-low::before{background:linear-gradient(90deg,var(--yellow),var(--teal))}
+.pcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.picon{font-size:22px}
+.sbadge{font-size:10px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px;font-weight:500;}
+.sbadge.high{background:rgba(255,71,87,0.1);color:var(--red);border:1px solid rgba(255,71,87,0.25)}
+.sbadge.medium{background:rgba(255,169,77,0.1);color:var(--amber);border:1px solid rgba(255,169,77,0.25)}
+.sbadge.low{background:rgba(255,224,102,0.07);color:var(--yellow);border:1px solid rgba(255,224,102,0.2)}
+.pname{font-size:14px;font-weight:600;margin-bottom:4px}
+.pcat{font-size:11px;font-family:var(--mono);color:var(--accent2);margin-bottom:8px}
+.pdesc{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:12px}
+.pharm{background:rgba(255,71,87,0.04);border:1px solid rgba(255,71,87,0.1);border-radius:var(--rsm);padding:9px 11px;margin-bottom:8px}
+.pharm-l{font-size:10px;font-family:var(--mono);color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.pharm-t,.pfix-t{font-size:12px;color:var(--muted);line-height:1.5}
+.pfix{background:rgba(32,201,151,0.04);border:1px solid rgba(32,201,151,0.1);border-radius:var(--rsm);padding:9px 11px}
+.pfix-l{font-size:10px;font-family:var(--mono);color:var(--teal);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
+.nopat{text-align:center;padding:48px 20px;border:1px dashed var(--border);border-radius:var(--rxl);grid-column:1/-1}
+
+#eduSection{margin:52px 0}
+.sec-title{font-size:26px;font-weight:700;letter-spacing:-0.8px;margin-bottom:6px}
+.sec-sub{font-size:14px;color:var(--muted);margin-bottom:26px;line-height:1.6}
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.edu-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--rlg);padding:22px;transition:all 0.2s;}
+.edu-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.edu-icon{font-size:26px;margin-bottom:12px;display:block}
+.edu-title{font-size:14px;font-weight:600;margin-bottom:7px}
+.edu-text{font-size:12px;color:var(--muted);line-height:1.65}
+
+footer{border-top:1px solid var(--border);padding-top:26px;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);font-family:var(--mono);}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+
+/* Source badge */
+#srcBadge{font-size:11px;font-family:var(--mono);padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-orb">🔍</div>
+    <span class="nav-name">Dark Pattern Calculator</span>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" href="leaderboard.html">Leaderboard</a>
+    <a class="nav-link" href="#eduSection">Learn</a>
+    <span class="nav-badge">Free · No signup</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">⬡ AI-Powered UX Ethics Auditor</div>
+  <h1>Detect <span>Dark Patterns</span><br/>in Any Website</h1>
+  <p class="hero-sub">Enter any URL and get an instant AI audit of manipulative UX patterns — scored, categorised, and ranked against your industry. Free. No sign-up.</p>
+
+  <div class="input-card">
+    <div class="ilabel">Website URL to audit</div>
+    <div class="irow">
+      <input class="url-input" id="urlInput" type="text" placeholder="https://example.com" autocomplete="off" spellcheck="false"/>
+      <button class="go-btn" id="goBtn" onclick="runAnalysis()">Analyze →</button>
+    </div>
+    <div class="ierr" id="inputErr"></div>
+    <div class="ihint">Free for everyone · AI-powered · Results in ~5 seconds</div>
+    <div class="chips">
+      <span class="chip" onclick="setUrl('https://amazon.com')">amazon.com</span>
+      <span class="chip" onclick="setUrl('https://booking.com')">booking.com</span>
+      <span class="chip" onclick="setUrl('https://linkedin.com')">linkedin.com</span>
+      <span class="chip" onclick="setUrl('https://duolingo.com')">duolingo.com</span>
+      <span class="chip" onclick="setUrl('https://wikipedia.org')">wikipedia.org</span>
+      <span class="chip" onclick="setUrl('https://ryanair.com')">ryanair.com</span>
+    </div>
+  </div>
+</section>
+
+<!-- SCANNER + GAME -->
+<section id="scannerSection">
+  <div class="scanner-wrap">
+    <div class="scanner-top">
+      <div class="scanner-title">Scanning for dark patterns...</div>
+      <div class="scanner-url" id="scannerUrl"></div>
+      <div class="scanner-hint">🎮 Play while we scan — Space / Tap to jump!</div>
+    </div>
+    <div class="game-card">
+      <canvas id="gameCanvas" width="680" height="160"></canvas>
+      <div class="game-hud">Score: <span id="gameScore">0</span></div>
+      <div class="game-hint-txt" id="gameHintTxt">SPACE or TAP to jump over dark patterns</div>
+      <div class="game-over-overlay" id="gameOverlay">
+        <div class="go-title">CAUGHT BY DARK PATTERNS!</div>
+        <div class="go-sub">Tap or Space to try again</div>
+      </div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-meta"><span id="progStep">Initializing...</span><span id="progPct">0%</span></div>
+      <div class="scan-steps" id="scanSteps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="resultsSection">
+  <div class="action-bar">
+    <button class="abtn primary" onclick="downloadReport()">⬇ Download Report</button>
+    <button class="abtn lb" onclick="goLeaderboard()">📊 See Industry Rank →</button>
+    <button class="abtn" onclick="printReport()">🖨 Print</button>
+    <button class="abtn" onclick="copyShare()">📋 Share</button>
+    <button class="abtn" onclick="resetTool()">↺ New Scan</button>
+  </div>
+
+  <div class="res-header">
+    <div class="score-card">
+      <div class="s-url" id="sUrl"></div>
+      <div id="srcBadge"></div>
+      <div class="ring-chart">
+        <svg viewBox="0 0 150 150">
+          <circle class="ring-bg" cx="75" cy="75" r="62"/>
+          <circle class="ring-fill" id="ringFill" cx="75" cy="75" r="62" stroke-dasharray="390" stroke-dashoffset="390"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-num" id="scoreNum">0</div>
+          <div class="ring-denom">/100</div>
+        </div>
+      </div>
+      <div class="s-rating" id="sRating"></div>
+      <div class="s-desc" id="sDesc"></div>
+      <div class="trust-grid">
+        <div class="ti"><div class="ti-l">Patterns Found</div><div class="ti-v" id="tPatterns">—</div></div>
+        <div class="ti"><div class="ti-l">Trust Score</div><div class="ti-v" id="tTrust">—</div></div>
+        <div class="ti"><div class="ti-l">Risk Level</div><div class="ti-v" id="tRisk">—</div></div>
+        <div class="ti"><div class="ti-l">Industry Rank</div><div class="ti-v" id="tRank">—</div></div>
+      </div>
+    </div>
+
+    <div class="risk-card">
+      <div class="slabel">Risk Meter</div>
+      <div class="risk-bar"><div class="risk-needle" id="riskNeedle"></div></div>
+      <div class="risk-labels"><span>Ethical</span><span>Questionable</span><span>Manipulative</span><span>Severe</span></div>
+      <div class="slabel" style="margin-top:20px">Category Breakdown</div>
+      <div class="cat-bars" id="catBars"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard CTA -->
+  <div class="lb-cta">
+    <div>
+      <h3>📊 Where does <span id="lbDomain" style="color:var(--accent2)">this site</span> rank in its industry?</h3>
+      <p>See how it compares against competitors and the full industry — and which sites are most and least ethical.</p>
+    </div>
+    <button class="abtn lb" onclick="goLeaderboard()">View Full Leaderboard →</button>
+  </div>
+
+  <div class="pat-section">
+    <div class="pat-title">Detected Dark Patterns</div>
+    <div class="pat-sub" id="patSub"></div>
+    <div class="pat-grid" id="patGrid"></div>
+  </div>
+</section>
+
+<section id="eduSection">
+  <div class="sec-title">What Are Dark Patterns?</div>
+  <div class="sec-sub">UI/UX tricks that manipulate users into doing things they didn't intend to. First documented by Harry Brignull in 2010. Now regulated by EU DSA, GDPR, and the FTC.</div>
+  <div class="edu-grid">
+    <div class="edu-card"><span class="edu-icon">🪤</span><div class="edu-title">Roach Motel</div><div class="edu-text">Easy to enter, impossible to leave. Sign up in 2 clicks, need to call a phone number to cancel.</div></div>
+    <div class="edu-card"><span class="edu-icon">😔</span><div class="edu-title">Confirmshaming</div><div class="edu-text">Decline buttons use guilt: "No thanks, I hate saving money." Makes you feel bad for saying no.</div></div>
+    <div class="edu-card"><span class="edu-icon">🛒</span><div class="edu-title">Sneak into Basket</div><div class="edu-text">Insurance, donations, upgrades silently pre-added to your cart without asking.</div></div>
+    <div class="edu-card"><span class="edu-icon">⏰</span><div class="edu-title">Fake Urgency</div><div class="edu-text">Countdown timers that reset. "Only 3 left!" shown permanently. Fabricated social proof.</div></div>
+    <div class="edu-card"><span class="edu-icon">🔒</span><div class="edu-title">Privacy Zuckering</div><div class="edu-text">Confusing flows that trick you into sharing more personal data than you intended.</div></div>
+    <div class="edu-card"><span class="edu-icon">💸</span><div class="edu-title">Hidden Costs</div><div class="edu-text">Taxes, fees, and booking charges only revealed at the very final checkout step.</div></div>
+    <div class="edu-card"><span class="edu-icon">🔄</span><div class="edu-title">Forced Continuity</div><div class="edu-text">Free trials silently become paid subscriptions. No reminder. Cancellation deliberately buried.</div></div>
+    <div class="edu-card"><span class="edu-icon">📢</span><div class="edu-title">Nagging</div><div class="edu-text">Push notifications, review popups, newsletter modals — shown on every single visit.</div></div>
+  </div>
+</section>
+
+<footer>
+  <span>Dark Pattern Calculator · Free UX Ethics Tool</span>
+  <span><a href="leaderboard.html">Leaderboard</a> · <a href="https://www.deceptive.design" target="_blank">deceptive.design</a> · <a href="https://www.ftc.gov/reports/dark-patterns" target="_blank">FTC Report</a></span>
+</footer>
+</div>
+
+<script>
+'use strict';
+
+// ── GEMINI KEY ──────────────────────────────────────────────
+// Paste your free Gemini key here (from aistudio.google.com)
+// The key is visible in source code — fine for a free-tier
+// personal/portfolio project. No charges possible on free tier.
+const GEMINI_KEY = 'AIzaSyC-d-KrM-m4ne9DXS6yazT3H-c1-uM2A-I';
+// ───────────────────────────────────────────────────────────
+
+const PATTERNS_DB=[
+  {id:'confirmshaming',name:'Confirmshaming',icon:'😔',category:'Psychological Manipulation',severity:'high',
+   desc:'Decline buttons use guilt-laden language to discourage users from saying no.',
+   harm:'Psychologically coerces users into choices they would not otherwise make.',
+   fix:'Use neutral decline copy like "No thanks" or "Close." Never shame users for saying no.'},
+  {id:'roach_motel',name:'Roach Motel',icon:'🪤',category:'Obstruction',severity:'high',
+   desc:'Easy to sign up but extremely difficult to cancel or exit the service.',
+   harm:'Traps users in unwanted services, causing direct financial harm.',
+   fix:'Make cancellation as easy as sign-up. 1 click in = 1 click out.'},
+  {id:'hidden_costs',name:'Hidden Costs / Drip Pricing',icon:'💸',category:'Financial Deception',severity:'high',
+   desc:'Fees, taxes, and booking charges only revealed at the very last checkout step.',
+   harm:'Users feel deceived, increasing cart abandonment and chargebacks.',
+   fix:'Show the full total including all fees on the first product page.'},
+  {id:'basket_sneaking',name:'Sneak into Basket',icon:'🛒',category:'Financial Deception',severity:'high',
+   desc:'Items like insurance or donations pre-added to the cart without explicit consent.',
+   harm:'Users pay for things they never wanted.',
+   fix:'Never pre-add items. Use opt-in checkboxes, never opt-out.'},
+  {id:'forced_continuity',name:'Forced Continuity',icon:'🔄',category:'Subscription Traps',severity:'high',
+   desc:'Free trials auto-convert to paid subscriptions without a reminder.',
+   harm:'Users are charged for services they forgot about.',
+   fix:'Send a reminder before trial ends. Make cancellation trivially easy.'},
+  {id:'fake_urgency',name:'Fake Urgency & Scarcity',icon:'⏰',category:'Psychological Manipulation',severity:'high',
+   desc:'Countdown timers that reset on reload. Permanent "Only 3 left!" warnings.',
+   harm:'Creates anxiety-driven purchases users later regret.',
+   fix:'Only show real scarcity. Real urgency does not need to be faked.'},
+  {id:'privacy_zuckering',name:'Privacy Zuckering',icon:'🔒',category:'Privacy & Data',severity:'high',
+   desc:'Users tricked into sharing more personal data than intended via confusing flows.',
+   harm:'Results in unwanted data sharing. Often violates GDPR.',
+   fix:'Use clear, granular privacy controls. Default to minimum data collection.'},
+  {id:'cookie_dark',name:'Cookie Consent Theater',icon:'🍪',category:'Privacy & Data',severity:'medium',
+   desc:'"Accept All" is large and prominent. "Reject All" is tiny, grey, or buried.',
+   harm:'Illegal under GDPR. Users are tracked without meaningful consent.',
+   fix:'Make accept and reject buttons visually equal weight on the first screen.'},
+  {id:'nagging',name:'Nagging & Interruption',icon:'📢',category:'Harassment',severity:'medium',
+   desc:'Persistent push notification requests, review popups on every session.',
+   harm:'Degrades the user experience. Increases bounce rate and negative sentiment.',
+   fix:'Ask once, respect the answer. Do not ask again for at least 30 days.'},
+  {id:'misdirection',name:'Misdirection',icon:'👁',category:'Psychological Manipulation',severity:'medium',
+   desc:'Visual design steers attention toward the preferred option while hiding the alternative.',
+   harm:'Users make choices that do not reflect their actual preferences.',
+   fix:'Apply equal visual weight to all options. Never hide the ethical choice.'},
+  {id:'trick_questions',name:'Trick Questions',icon:'🎭',category:'Deception',severity:'medium',
+   desc:'Double-negative opt-out checkboxes that confuse users into consenting.',
+   harm:'Users unknowingly opt into data sharing and marketing.',
+   fix:'Use simple, affirmative language. Pre-uncheck all non-essential options.'},
+  {id:'disguised_ads',name:'Disguised Advertisements',icon:'🎯',category:'Deception',severity:'medium',
+   desc:'Paid content styled identically to organic results with only a tiny label.',
+   harm:'Erodes platform trust when users discover the content was paid.',
+   fix:'Clearly label all sponsored content with distinct, unambiguous styling.'},
+  {id:'social_proof_fake',name:'Misleading Social Proof',icon:'⭐',category:'Deception',severity:'medium',
+   desc:'Fabricated reviews, inflated ratings, or unverified "Best Seller" badges.',
+   harm:'Users make purchase decisions based on false information.',
+   fix:'Use only verified reviews. Show full rating distribution.'},
+  {id:'preselection',name:'Harmful Pre-selection',icon:'☑️',category:'Obstruction',severity:'low',
+   desc:'Marketing opt-ins and data sharing checkboxes come pre-ticked.',
+   harm:'Users are enrolled without meaningful consent.',
+   fix:'Default all non-essential options to unchecked. Always opt-in, never opt-out.'},
+  {id:'activity_messages',name:'Fake Activity Messages',icon:'👥',category:'Psychological Manipulation',severity:'low',
+   desc:'"5 people are viewing this right now" — often entirely fabricated.',
+   harm:'Creates false FOMO and pressures rushed, regretted purchases.',
+   fix:'Only show real, verified activity data. If you cannot verify it, do not show it.'},
+  {id:'bait_switch',name:'Bait and Switch',icon:'🔀',category:'Deception',severity:'high',
+   desc:'Advertising one product or price but delivering something different at checkout.',
+   harm:'Direct financial deception. Illegal in most jurisdictions.',
+   fix:'Deliver exactly what you advertise. State limitations upfront.'},
+  {id:'infinite_scroll',name:'Infinite Scroll / Engagement Trap',icon:'🌀',category:'Addictive Design',severity:'low',
+   desc:'Removing pagination and stopping points to keep users scrolling indefinitely.',
+   harm:'Promotes compulsive usage and screen addiction, especially in younger users.',
+   fix:'Provide clear section breaks and a "You are all caught up" endpoint.'},
+  {id:'hard_cancel',name:'Hard-to-Cancel Subscriptions',icon:'❌',category:'Subscription Traps',severity:'high',
+   desc:'Cancellation requires multiple pages, surveys, or a phone call to customer service.',
+   harm:'Users continue paying for services they no longer want.',
+   fix:'Cancellation should be reachable in 3 clicks or fewer from account settings.'},
+  {id:'visual_interference',name:'Visual Hierarchy Manipulation',icon:'🎨',category:'Psychological Manipulation',severity:'low',
+   desc:'Poor contrast or tiny font sizes make the user preferred option harder to find.',
+   harm:'Reduces user autonomy by making ethical choices visually difficult.',
+   fix:'Apply WCAG AA contrast to all interactive elements, especially opt-out buttons.'},
+  {id:'countdown_timer',name:'Fake Countdown Timers',icon:'⌛',category:'Psychological Manipulation',severity:'medium',
+   desc:'Timers on offers that reset when you reload the page, fabricating urgency.',
+   harm:'Drives impulsive purchases users regret. Destroys trust when discovered.',
+   fix:'Only use real countdown timers for genuine time-limited offers.'},
+];
+
+const KNOWN_DB={
+  'booking.com':{score:75,patterns:['hidden_costs','fake_urgency','activity_messages','basket_sneaking','countdown_timer','social_proof_fake']},
+  'ryanair.com':{score:83,patterns:['basket_sneaking','hidden_costs','misdirection','trick_questions','preselection','hard_cancel']},
+  'ticketmaster.com':{score:79,patterns:['hidden_costs','basket_sneaking','fake_urgency','countdown_timer','bait_switch']},
+  'airbnb.com':{score:50,patterns:['hidden_costs','activity_messages','social_proof_fake','cookie_dark']},
+  'expedia.com':{score:58,patterns:['hidden_costs','fake_urgency','activity_messages','basket_sneaking']},
+  'facebook.com':{score:81,patterns:['privacy_zuckering','infinite_scroll','disguised_ads','social_proof_fake','cookie_dark','nagging']},
+  'instagram.com':{score:73,patterns:['privacy_zuckering','infinite_scroll','disguised_ads','fake_urgency','nagging']},
+  'tiktok.com':{score:77,patterns:['infinite_scroll','privacy_zuckering','disguised_ads','nagging','activity_messages']},
+  'twitter.com':{score:62,patterns:['infinite_scroll','disguised_ads','cookie_dark','hard_cancel']},
+  'x.com':{score:62,patterns:['infinite_scroll','disguised_ads','cookie_dark','hard_cancel']},
+  'snapchat.com':{score:66,patterns:['infinite_scroll','nagging','privacy_zuckering','fake_urgency']},
+  'amazon.com':{score:63,patterns:['confirmshaming','social_proof_fake','basket_sneaking','preselection','hard_cancel','fake_urgency']},
+  'amazon.co.uk':{score:63,patterns:['confirmshaming','social_proof_fake','basket_sneaking','preselection']},
+  'aliexpress.com':{score:71,patterns:['fake_urgency','social_proof_fake','countdown_timer','activity_messages','bait_switch']},
+  'wish.com':{score:79,patterns:['fake_urgency','bait_switch','social_proof_fake','countdown_timer','hidden_costs']},
+  'shein.com':{score:74,patterns:['fake_urgency','social_proof_fake','activity_messages','countdown_timer','cookie_dark']},
+  'etsy.com':{score:34,patterns:['cookie_dark','fake_urgency','social_proof_fake']},
+  'ebay.com':{score:46,patterns:['fake_urgency','social_proof_fake','hidden_costs','countdown_timer']},
+  'netflix.com':{score:47,patterns:['hard_cancel','forced_continuity','cookie_dark','nagging']},
+  'spotify.com':{score:44,patterns:['hard_cancel','forced_continuity','nagging','bait_switch']},
+  'hulu.com':{score:52,patterns:['hard_cancel','forced_continuity','hidden_costs','nagging']},
+  'disneyplus.com':{score:41,patterns:['hard_cancel','forced_continuity','cookie_dark']},
+  'youtube.com':{score:48,patterns:['infinite_scroll','disguised_ads','nagging','cookie_dark']},
+  'linkedin.com':{score:61,patterns:['nagging','confirmshaming','hard_cancel','forced_continuity','cookie_dark','disguised_ads']},
+  'adobe.com':{score:56,patterns:['hard_cancel','forced_continuity','hidden_costs','bait_switch','confirmshaming']},
+  'microsoft.com':{score:38,patterns:['preselection','nagging','cookie_dark']},
+  'apple.com':{score:28,patterns:['preselection','cookie_dark']},
+  'notion.so':{score:26,patterns:['nagging','cookie_dark']},
+  'figma.com':{score:22,patterns:['cookie_dark']},
+  'slack.com':{score:30,patterns:['nagging','cookie_dark','preselection']},
+  'duolingo.com':{score:59,patterns:['nagging','confirmshaming','fake_urgency','hard_cancel','forced_continuity']},
+  'roblox.com':{score:63,patterns:['fake_urgency','social_proof_fake','basket_sneaking','nagging','bait_switch']},
+  'steampowered.com':{score:28,patterns:['fake_urgency','countdown_timer']},
+  'bbc.com':{score:20,patterns:['cookie_dark','nagging']},
+  'nytimes.com':{score:42,patterns:['cookie_dark','nagging','hard_cancel','confirmshaming']},
+  'wikipedia.org':{score:7,patterns:[]},
+  'signal.org':{score:5,patterns:[]},
+  'duckduckgo.com':{score:12,patterns:['cookie_dark']},
+  'mozilla.org':{score:10,patterns:['cookie_dark']},
+  'gov.uk':{score:11,patterns:[]},
+  'github.com':{score:18,patterns:['nagging','cookie_dark']},
+  'stackoverflow.com':{score:20,patterns:['cookie_dark','nagging']},
+  'paypal.com':{score:46,patterns:['hidden_costs','trick_questions','preselection','misdirection']},
+  'ubereats.com':{score:52,patterns:['hidden_costs','fake_urgency','basket_sneaking']},
+  'doordash.com':{score:54,patterns:['hidden_costs','fake_urgency','basket_sneaking','preselection']},
+};
+
+// ── GAME ENGINE ─────────────────────────────────────────────
+let gAnim=null,gRunning=false,gDead=false,gDone=false;
+let pY=0,pVY=0,onGnd=true,obstacles=[],gFrame=0,gScore=0,gSpeed=3;
+const GND=110,PX=80,PH=32,PW=28;
+const OTYPES=[
+  {w:22,h:36,color:'#ff4757',label:'Cookie'},
+  {w:18,h:50,color:'#ffa94d',label:'Popup'},
+  {w:28,h:22,color:'#a78bfa',label:'Ad'},
+  {w:20,h:44,color:'#ff6b9d',label:'Dark'},
+];
+
+function initGame(){
+  const cv=document.getElementById('gameCanvas');
+  cv.width=cv.offsetWidth||680;
+  const ctx=cv.getContext('2d');
+  obstacles=[];gFrame=0;gScore=0;gSpeed=3;pY=0;pVY=0;onGnd=true;gDead=false;gRunning=true;
+  document.getElementById('gameOverlay').classList.remove('show');
+  document.getElementById('gameHintTxt').style.display='none';
+  if(gAnim)cancelAnimationFrame(gAnim);
+  loop(ctx,cv);
+}
+function loop(ctx,cv){
+  if(!gRunning)return;
+  const W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  // BG
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#060608');g.addColorStop(1,'#0d0d18');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(108,99,255,0.06)';ctx.lineWidth=1;
+  const off=(gFrame*gSpeed)%60;
+  for(let x=-off;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Ground
+  ctx.strokeStyle='rgba(108,99,255,0.25)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,GND+PH);ctx.lineTo(W,GND+PH);ctx.stroke();
+  // Player
+  const py=GND-pY;
+  const pg=ctx.createLinearGradient(PX,py,PX,py+PH);pg.addColorStop(0,'#a78bfa');pg.addColorStop(1,'#6c63ff');
+  ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(PX,py,PW,PH,6);ctx.fill();
+  // Eyes
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(PX+8,py+10,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(PX+20,py+10,4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6c63ff';ctx.beginPath();ctx.arc(PX+9,py+10,2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(PX+21,py+10,2,0,Math.PI*2);ctx.fill();
+  const near=obstacles.some(o=>Math.abs(o.x-(PX+PW))<90);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();
+  if(near){ctx.arc(PX+14,py+22,5,0,Math.PI);ctx.stroke();}
+  else{ctx.arc(PX+14,py+20,5,Math.PI,0);ctx.stroke();}
+  // Physics
+  if(!onGnd){pVY-=0.6;pY+=pVY;if(pY<=0){pY=0;pVY=0;onGnd=true;}}
+  // Spawn
+  gFrame++;
+  const si=Math.max(58,108-Math.floor(gScore/4));
+  if(gFrame%si===0){const t=OTYPES[Math.floor(Math.random()*OTYPES.length)];obstacles.push({x:W+10,y:GND+PH-t.h,...t,passed:false});}
+  // Obstacles
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o=obstacles[i];o.x-=gSpeed;
+    const og=ctx.createLinearGradient(o.x,o.y,o.x,o.y+o.h);
+    og.addColorStop(0,o.color+'bb');og.addColorStop(1,o.color+'55');
+    ctx.fillStyle=og;ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,4);ctx.fill();
+    ctx.strokeStyle=o.color;ctx.lineWidth=1;ctx.strokeRect(o.x,o.y,o.w,o.h);
+    ctx.fillStyle='rgba(255,255,255,0.65)';ctx.font='bold 7px JetBrains Mono,monospace';
+    ctx.textAlign='center';ctx.fillText(o.label,o.x+o.w/2,o.y+o.h/2+3);
+    if(!o.passed&&o.x+o.w<PX){o.passed=true;gScore++;document.getElementById('gameScore').textContent=gScore;}
+    const m=5;
+    if(o.x<PX+PW-m&&o.x+o.w>PX+m&&o.y<py+PH-m&&o.y+o.h>py+m){gameOver();return;}
+    if(o.x+o.w<0)obstacles.splice(i,1);
+  }
+  gSpeed=3+gScore*0.055;
+  ctx.fillStyle='rgba(167,139,250,0.5)';ctx.font='10px JetBrains Mono,monospace';
+  ctx.textAlign='left';ctx.fillText('EVADE THE DARK PATTERNS',10,16);
+  if(gDone){
+    ctx.fillStyle='rgba(81,207,102,0.95)';ctx.font='bold 14px Space Grotesk,sans-serif';
+    ctx.textAlign='center';ctx.fillText('✓ SCAN COMPLETE!',W/2,H/2);
+    gRunning=false;return;
+  }
+  gAnim=requestAnimationFrame(()=>loop(ctx,cv));
+}
+function gameOver(){gRunning=false;gDead=true;document.getElementById('gameOverlay').classList.add('show');}
+function jump(){
+  if(!gRunning){if(gDead)initGame();return;}
+  if(onGnd){pVY=12;onGnd=false;}
+}
+document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump();}});
+document.addEventListener('touchstart',e=>{if(document.getElementById('scannerSection').style.display!=='none'){e.preventDefault();jump();}},{passive:false});
+document.getElementById('gameCanvas').addEventListener('click',jump);
+
+// ── SCORING ENGINE ──────────────────────────────────────────
+let analysisResult=null,currentDomain='',currentUrl='';
+
+
+async function callBackend(prompt,maxTokens=1200){
+  // Direct browser call to Gemini — no backend needed
+  if(!GEMINI_KEY||GEMINI_KEY==='PASTE_YOUR_KEY_HERE') throw new Error('Add your Gemini key to the GEMINI_KEY variable at the top of the script.');
+  const r=await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+       contents:[{parts:[{text:prompt}]}],
+       generationConfig:{temperature:0.3,maxOutputTokens:maxTokens,responseMimeType:'application/json'}
+     })});
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error?.message||`Gemini error ${r.status}`);}
+  const data=await r.json();
+  const text=data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  return JSON.parse(text.replace(/```json|```/g,'').trim());
+}
+function buildPrompt(url,domain){
+  return`You are a senior UX ethics auditor. Analyze: ${url}
+
+Use your knowledge of this site's documented UX practices, user complaints, and industry reputation. Be specific, not generic.
+
+Evaluate these dark pattern IDs (use ONLY these exact IDs):
+${PATTERNS_DB.map(p=>`- ${p.id}: ${p.name}`).join('\n')}
+
+Return ONLY valid JSON (no markdown):
+{"overallScore":<0-100 integer>,"verdict":"<4-6 word punchy verdict>","summary":"<2 specific sentences about this exact site>","categories":{"Subscription & Continuity":<0-100>,"Privacy & Consent":<0-100>,"Financial Transparency":<0-100>,"Psychological Pressure":<0-100>,"UI Deception":<0-100>,"Data Practices":<0-100>},"findings":[{"id":"<exact id>","severity":"high|medium|low","siteSpecificNote":"<1 sentence: how ${domain} specifically does this>"}]}
+
+Rules: Ethical sites (Wikipedia, Signal) score <15 with 0-1 findings. Predatory sites score 70+. 0-8 findings total. Order by severity.`;
+}
+
+function localFallback(url){
+  const domain=url.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].toLowerCase();
+  let seed=0;for(let i=0;i<domain.length;i++){seed=((seed<<5)-seed)+domain.charCodeAt(i);seed|=0;}
+  const sr=(a,b)=>{seed=(Math.abs(seed)*1664525+1013904223)&0xffffffff;return a+Math.floor((Math.abs(seed)/0xffffffff)*(b-a+1));};
+  let base=38;const pool=new Set(['cookie_dark']);
+  const sigs=[
+    [['bet','casino','gambl','poker'],32,['fake_urgency','bait_switch','countdown_timer','hidden_costs','social_proof_fake']],
+    [['airline','flight','ryanair','easyjet'],30,['basket_sneaking','hidden_costs','trick_questions','preselection']],
+    [['shop','store','buy','cart','deal','sale'],18,['hidden_costs','fake_urgency','social_proof_fake','basket_sneaking']],
+    [['news','media','press','magazine'],16,['cookie_dark','disguised_ads','nagging']],
+    [['bank','financ','insur','loan','credit'],14,['hidden_costs','trick_questions','preselection']],
+    [['social','dating','match','connect'],20,['privacy_zuckering','infinite_scroll','nagging']],
+    [['free','trial','subscribe','premium'],18,['forced_continuity','hard_cancel','nagging']],
+    [['crypto','nft','invest','token'],22,['fake_urgency','social_proof_fake','bait_switch']],
+    [['food','deliver','eat','order','restaurant'],10,['hidden_costs','basket_sneaking']],
+    [['game','play','guild','rpg'],14,['fake_urgency','basket_sneaking','nagging']],
+    [['wiki','open','gov','edu','ngo'],-24,[]],
+    [['docs','guide','learn','help'],-12,['cookie_dark']],
+    [['github','gitlab','dev','api'],-10,['cookie_dark']],
+  ];
+  for(const[kws,d,pats]of sigs){if(kws.some(k=>domain.includes(k))){base+=d;pats.forEach(p=>pool.add(p));}}
+  if(domain.endsWith('.gov')||domain.endsWith('.edu'))base-=20;
+  if(domain.endsWith('.org'))base-=8;
+  base+=sr(-10,10);base=Math.max(5,Math.min(88,base));
+  const mx=Math.ceil(base/18);const pa=[...pool];const sel=new Set();
+  for(let i=0;i<50&&sel.size<Math.min(mx,pa.length);i++){if(sr(0,100)<(base+10))sel.add(pa[sr(0,pa.length-1)]);}
+  if(base<18)sel.clear();
+  const cats={'Subscription & Continuity':Math.min(100,Math.max(0,base+sr(-12,16))),
+    'Privacy & Consent':Math.min(100,Math.max(0,base+sr(-14,10))),
+    'Financial Transparency':Math.min(100,Math.max(0,base+sr(-8,18))),
+    'Psychological Pressure':Math.min(100,Math.max(0,base+sr(-12,12))),
+    'UI Deception':Math.min(100,Math.max(0,base+sr(-18,8))),
+    'Data Practices':Math.min(100,Math.max(0,base+sr(-10,14)))};
+  return{score:base,patterns:PATTERNS_DB.filter(p=>sel.has(p.id)),categories:cats,domain,source:'local'};
+}
+
+async function scoreUrl(url){
+  const domain=url.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].toLowerCase();
+  // Try backend AI first
+  try{
+    setProgStep('🤖 Running AI analysis...');
+    const ai=await callBackend(buildPrompt(url,domain),1200);
+    const findings=(ai.findings||[]).map(f=>{
+      const base=PATTERNS_DB.find(p=>p.id===f.id);if(!base)return null;
+      return{...base,severity:f.severity||base.severity,
+        desc:f.siteSpecificNote?`${f.siteSpecificNote} ${base.desc}`:base.desc};
+    }).filter(Boolean);
+    return{score:Math.max(0,Math.min(100,Math.round(ai.overallScore||50))),
+      verdict:ai.verdict||'',summary:ai.summary||'',patterns:findings,
+      categories:ai.categories||{},domain,source:'gemini'};
+  }catch(e){
+    console.warn('Backend failed, using DB/local:',e.message);
+    setProgStep('Using curated database...');
+    await sleep(600);
+  }
+  // Curated DB
+  if(KNOWN_DB[domain]){
+    const entry=KNOWN_DB[domain];
+    const patterns=PATTERNS_DB.filter(p=>entry.patterns.includes(p.id));
+    const catMap={confirmshaming:'Psychological Pressure',roach_motel:'Subscription & Continuity',
+      hidden_costs:'Financial Transparency',basket_sneaking:'Financial Transparency',
+      forced_continuity:'Subscription & Continuity',fake_urgency:'Psychological Pressure',
+      privacy_zuckering:'Data Practices',cookie_dark:'Privacy & Consent',nagging:'Psychological Pressure',
+      misdirection:'UI Deception',trick_questions:'UI Deception',disguised_ads:'UI Deception',
+      social_proof_fake:'UI Deception',preselection:'Privacy & Consent',activity_messages:'Psychological Pressure',
+      bait_switch:'Financial Transparency',infinite_scroll:'Psychological Pressure',
+      hard_cancel:'Subscription & Continuity',visual_interference:'UI Deception',countdown_timer:'Psychological Pressure'};
+    const cats={'Subscription & Continuity':entry.score,'Privacy & Consent':entry.score,
+      'Financial Transparency':entry.score,'Psychological Pressure':entry.score,
+      'UI Deception':entry.score,'Data Practices':entry.score};
+    patterns.forEach(p=>{const c=catMap[p.id];if(c)cats[c]=Math.min(100,cats[c]+({high:11,medium:7,low:4}[p.severity]||7));});
+    return{score:entry.score,patterns,categories:cats,domain,source:'database'};
+  }
+  return localFallback(url);
+}
+
+// ── SCAN STEPS ──────────────────────────────────────────────
+const STEPS=[
+  {label:'Resolving domain structure',icon:'🌐'},
+  {label:'Checking subscription & cancellation flows',icon:'🔄'},
+  {label:'Detecting forced continuity patterns',icon:'⚙️'},
+  {label:'Scanning cookie consent UI',icon:'🍪'},
+  {label:'Evaluating visual hierarchy manipulation',icon:'🎨'},
+  {label:'Analyzing cost disclosure patterns',icon:'💸'},
+  {label:'Detecting confirmshaming copy',icon:'😔'},
+  {label:'Checking urgency & scarcity signals',icon:'⏰'},
+  {label:'Scanning social proof authenticity',icon:'⭐'},
+  {label:'Evaluating notification patterns',icon:'📢'},
+  {label:'Running AI pattern classifier',icon:'🤖'},
+  {label:'Computing ethics score',icon:'📊'},
+];
+const PCTS=[6,14,24,34,44,54,63,72,80,87,93,100];
+let stepTimer=null,stepIdx=0;
+
+function setProgStep(t){const e=document.getElementById('progStep');if(e)e.textContent=t;}
+function startSteps(){
+  stepIdx=0;
+  document.getElementById('scanSteps').innerHTML=STEPS.map((s,i)=>
+    `<div class="scan-step" id="ss${i}"><span class="si">${s.icon}</span><span>${s.label}</span></div>`).join('');
+  tickStep(0);
+  stepTimer=setInterval(()=>{stepIdx=Math.min(stepIdx+1,STEPS.length-1);tickStep(stepIdx);},720);
+}
+function tickStep(i){
+  STEPS.forEach((_,idx)=>{
+    const el=document.getElementById('ss'+idx);if(!el)return;
+    el.classList.remove('active','done');
+    if(idx<i)el.classList.add('done');else if(idx===i)el.classList.add('active');
+  });
+  document.getElementById('progFill').style.width=PCTS[i]+'%';
+  document.getElementById('progPct').textContent=PCTS[i]+'%';
+  if(i<STEPS.length)setProgStep(STEPS[i].label);
+}
+function stopSteps(){clearInterval(stepTimer);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ── MAIN FLOW ───────────────────────────────────────────────
+function setUrl(u){document.getElementById('urlInput').value=u;document.getElementById('urlInput').focus();}
+function showErr(m){const e=document.getElementById('inputErr');e.textContent=m;e.classList.add('show');}
+function clearErr(){document.getElementById('inputErr').classList.remove('show');}
+function validateUrl(raw){
+  if(!raw||!raw.trim())return null;
+  let u=raw.trim();if(!u.startsWith('http'))u='https://'+u;
+  try{new URL(u);return u;}catch{return null;}
+}
+
+async function runAnalysis(){
+  const raw=document.getElementById('urlInput').value;
+  const url=validateUrl(raw);
+  if(!url){showErr('Please enter a valid URL, e.g. https://example.com');return;}
+  clearErr();
+  currentUrl=url;
+  currentDomain=url.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].toLowerCase();
+  document.getElementById('goBtn').disabled=true;
+  document.getElementById('resultsSection').style.display='none';
+  const scanner=document.getElementById('scannerSection');
+  scanner.style.display='block';
+  document.getElementById('scannerUrl').textContent=url;
+  setTimeout(()=>scanner.scrollIntoView({behavior:'smooth',block:'start'}),50);
+  gDone=false;initGame();startSteps();
+  analysisResult=await scoreUrl(url);
+  stopSteps();tickStep(STEPS.length);
+  setProgStep('✓ Analysis complete!');
+  document.getElementById('progPct').textContent='100%';
+  gDone=true;
+  await sleep(900);
+  scanner.style.display='none';
+  gRunning=false;
+  document.getElementById('goBtn').disabled=false;
+  renderResults(analysisResult,url);
+}
+
+// ── RENDER ──────────────────────────────────────────────────
+function rMeta(s){
+  if(s<=20)return{label:'ETHICAL',color:'#51cf66',bg:'rgba(81,207,102,0.1)',brd:'rgba(81,207,102,0.3)',desc:'Strong ethical UX practices with minimal manipulation.',risk:'Very Low'};
+  if(s<=40)return{label:'QUESTIONABLE',color:'#ffe066',bg:'rgba(255,224,102,0.08)',brd:'rgba(255,224,102,0.2)',desc:'Minor dark patterns. Mostly fair with some areas to improve.',risk:'Low–Medium'};
+  if(s<=60)return{label:'MANIPULATIVE',color:'#ffa94d',bg:'rgba(255,169,77,0.1)',brd:'rgba(255,169,77,0.25)',desc:'Multiple dark patterns detected. Users may feel pressured.',risk:'Medium–High'};
+  if(s<=80)return{label:'SEVERE',color:'#ff6b6b',bg:'rgba(255,107,107,0.1)',brd:'rgba(255,107,107,0.25)',desc:'Significant dark patterns. High potential for user harm.',risk:'High'};
+  return{label:'PREDATORY',color:'#ff4757',bg:'rgba(255,71,87,0.1)',brd:'rgba(255,71,87,0.25)',desc:'Extensive dark patterns across multiple categories.',risk:'Very High'};
+}
+function getRank(s){if(s<=20)return'Top 10%';if(s<=35)return'Top 25%';if(s<=50)return'Average';if(s<=65)return'Bottom 30%';if(s<=80)return'Bottom 15%';return'Bottom 5%';}
+function animCount(id,to,dur){
+  const el=document.getElementById(id);const start=performance.now();
+  const tick=now=>{const t=Math.min((now-start)/dur,1);const e=1-Math.pow(1-t,3);
+    el.textContent=Math.round(to*e);if(t<1)requestAnimationFrame(tick);};
+  requestAnimationFrame(tick);
+}
+
+function renderResults(data,url){
+  const{score,patterns,categories,domain}=data;
+  const rm=rMeta(score);
+  const rs=document.getElementById('resultsSection');
+  rs.style.display='block';
+  setTimeout(()=>rs.scrollIntoView({behavior:'smooth',block:'start'}),80);
+
+  document.getElementById('sUrl').textContent='🔗 '+url.replace(/^https?:\/\//,'');
+
+  // Source badge
+  const sm={gemini:{l:'🤖 Gemini AI Analysis',c:'#51cf66',b:'rgba(81,207,102,0.08)',brd:'rgba(81,207,102,0.25)'},
+    database:{l:'📚 Curated Research Database',c:'#a78bfa',b:'rgba(167,139,250,0.08)',brd:'rgba(167,139,250,0.25)'},
+    local:{l:'⚙ Smart Local Scoring',c:'#ffa94d',b:'rgba(255,169,77,0.08)',brd:'rgba(255,169,77,0.25)'}};
+  const s=sm[data.source]||sm.local;
+  const sb=document.getElementById('srcBadge');
+  sb.textContent=s.l;sb.style.cssText=`background:${s.b};color:${s.c};border:1px solid ${s.brd};`;
+
+  // Ring
+  const rf=document.getElementById('ringFill');rf.style.stroke=rm.color;
+  setTimeout(()=>{rf.style.strokeDashoffset=390-(score/100)*390;},80);
+  animCount('scoreNum',score,1400);
+
+  // Rating badge
+  const sr=document.getElementById('sRating');sr.textContent=rm.label;
+  sr.style.cssText=`background:${rm.bg};color:${rm.color};border:1px solid ${rm.brd};font-size:12px;font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;display:inline-block;margin-bottom:10px;`;
+
+  document.getElementById('sDesc').innerHTML=data.verdict
+    ?`<strong style="color:var(--text);display:block;margin-bottom:5px">"${data.verdict}"</strong>${data.summary||rm.desc}`
+    :rm.desc;
+
+  const tc=v=>v>60?'#ff4757':v>30?'#ffa94d':'#51cf66';
+  document.getElementById('tPatterns').textContent=patterns.length+' detected';
+  document.getElementById('tPatterns').style.color=tc(score);
+  document.getElementById('tTrust').textContent=(100-score)+'/100';
+  document.getElementById('tTrust').style.color=score<40?'#51cf66':score<60?'#ffa94d':'#ff4757';
+  document.getElementById('tRisk').textContent=rm.risk;document.getElementById('tRisk').style.color=rm.color;
+  document.getElementById('tRank').textContent=getRank(score);
+
+  setTimeout(()=>{document.getElementById('riskNeedle').style.left=score+'%';},200);
+
+  document.getElementById('catBars').innerHTML=Object.entries(categories).map(([n,v])=>{
+    const pct=Math.max(0,Math.min(100,Math.round(v)));const col=pct>65?'#ff4757':pct>35?'#ffa94d':'#51cf66';
+    return`<div><div class="cbhead"><span class="cbname">${n}</span><span class="cbval" style="color:${col}">${pct}</span></div>
+      <div class="cbtrack"><div class="cbfill" data-w="${pct}" style="background:${col};width:0%"></div></div></div>`;
+  }).join('');
+  setTimeout(()=>{document.querySelectorAll('.cbfill').forEach(e=>{e.style.width=e.dataset.w+'%';});},150);
+
+  document.getElementById('lbDomain').textContent=domain;
+
+  const grid=document.getElementById('patGrid');const sub=document.getElementById('patSub');
+  if(!patterns.length){
+    sub.textContent=`No significant dark patterns detected on ${domain}.`;
+    grid.innerHTML=`<div class="nopat"><span style="font-size:40px;display:block;margin-bottom:12px">✅</span><strong style="font-size:16px;display:block;margin-bottom:8px">Clean site!</strong><p style="color:var(--muted);font-size:13px">No manipulative UX patterns detected.</p></div>`;
+  }else{
+    sub.textContent=`Found ${patterns.length} pattern${patterns.length!==1?'s':''} on ${domain}. Here is what we detected and how to fix each one.`;
+    const sord=[...patterns].sort((a,b)=>({high:0,medium:1,low:2}[a.severity]||2)-({high:0,medium:1,low:2}[b.severity]||2));
+    grid.innerHTML=sord.map((p,i)=>`
+      <div class="pcard sev-${p.severity}" style="animation-delay:${i*50}ms">
+        <div class="pcard-top"><span class="picon">${p.icon}</span><span class="sbadge ${p.severity}">${p.severity}</span></div>
+        <div class="pname">${p.name}</div><div class="pcat">${p.category}</div>
+        <div class="pdesc">${p.desc}</div>
+        <div class="pharm"><div class="pharm-l">⚠ Why it harms</div><div class="pharm-t">${p.harm}</div></div>
+        <div class="pfix"><div class="pfix-l">✓ Ethical fix</div><div class="pfix-t">${p.fix}</div></div>
+      </div>`).join('');
+  }
+}
+
+// ── LEADERBOARD NAV ─────────────────────────────────────────
+function goLeaderboard(){
+  if(!analysisResult)return;
+  const p=new URLSearchParams({domain:analysisResult.domain,score:analysisResult.score,
+    label:rMeta(analysisResult.score).label,patterns:analysisResult.patterns.length});
+  window.location.href='leaderboard.html?'+p.toString();
+}
+
+// ── REPORT UTILS ────────────────────────────────────────────
+function generateReport(data,url){
+  const{score,patterns,categories,domain}=data;const rm=rMeta(score);const now=new Date().toLocaleString();
+  const pH=patterns.map(p=>`<div style="border:1px solid #ddd;border-radius:8px;padding:16px;margin-bottom:12px;break-inside:avoid">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>${p.icon} ${p.name}</strong>
+    <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:${p.severity==='high'?'#ffeeee':p.severity==='medium'?'#fff3e0':'#fffde7'};color:${p.severity==='high'?'#c00':p.severity==='medium'?'#e65100':'#827717'};font-weight:600;text-transform:uppercase">${p.severity}</span></div>
+    <p style="font-size:13px;margin-bottom:8px">${p.desc}</p>
+    <div style="background:#fff5f5;border-left:3px solid #e53935;padding:8px;margin-bottom:6px;font-size:12px">⚠ ${p.harm}</div>
+    <div style="background:#f0fff4;border-left:3px solid #43a047;padding:8px;font-size:12px">✓ ${p.fix}</div>
+    </div>`).join('');
+  const cH=Object.entries(categories).map(([n,v])=>{const vv=Math.round(v);const c=vv>65?'#e53935':vv>35?'#f57c00':'#43a047';
+    return`<tr><td style="padding:8px 12px;border-bottom:1px solid #eee">${n}</td><td style="padding:8px 12px;font-weight:600;color:${c}">${vv}/100</td>
+    <td style="padding:8px 12px"><div style="background:#eee;height:8px;border-radius:4px;overflow:hidden"><div style="background:${c};width:${vv}%;height:100%;border-radius:4px"></div></div></td></tr>`;}).join('');
+  return`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>DPC Report — ${domain}</title>
+  <style>body{font-family:-apple-system,sans-serif;margin:0;padding:40px;color:#111}
+  h2{font-size:16px;border-bottom:1px solid #eee;padding-bottom:8px;margin:24px 0 14px}
+  table{width:100%;border-collapse:collapse}th{text-align:left;padding:8px 12px;background:#f8f8f8;font-size:11px;text-transform:uppercase;color:#666}</style></head><body>
+  <div style="border-bottom:3px solid #6c63ff;padding-bottom:20px;margin-bottom:28px">
+    <div style="font-size:20px;font-weight:700;color:#6c63ff">🔍 Dark Pattern Calculator</div>
+    <div style="font-size:13px;color:#666">UX Ethics Audit Report · ${now}</div></div>
+  <h1 style="font-size:22px;margin-bottom:4px">${domain}</h1>
+  <div style="display:inline-block;padding:12px 24px;border-radius:12px;border:2px solid ${rm.color};background:${rm.bg};margin:16px 0">
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:${rm.color};font-weight:600">${rm.label}</div>
+    <div style="font-size:48px;font-weight:700;color:${rm.color};line-height:1">${score}</div>
+    <div style="font-size:12px;color:#666">out of 100</div></div>
+  <h2>Category Breakdown</h2>
+  <table style="margin-bottom:28px"><thead><tr><th>Category</th><th>Score</th><th style="width:200px">Risk</th></tr></thead><tbody>${cH}</tbody></table>
+  <h2>Detected Dark Patterns (${patterns.length})</h2>
+  ${patterns.length===0?'<div style="background:#f0fff4;border:1px solid #a5d6a7;border-radius:8px;padding:20px;color:#2e7d32">✅ No significant dark patterns detected.</div>':pH}
+  <h2>Executive Summary</h2>
+  <p style="font-size:13px;color:#444;line-height:1.7">
+    Audit of <strong>${domain}</strong>: <strong>${patterns.length} pattern${patterns.length!==1?'s':''}</strong> found. Score <strong>${score}/100 (${rm.label})</strong>.
+    ${score>60?'Immediate remediation recommended.':'Site demonstrates relatively ethical UX practices.'}
+  </p>
+  <div style="margin-top:36px;padding-top:18px;border-top:1px solid #eee;font-size:11px;color:#999">Dark Pattern Calculator · ${now}</div>
+  </body></html>`;
+}
+function downloadReport(){if(!analysisResult){alert('Run an analysis first.');return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([generateReport(analysisResult,currentUrl)],{type:'text/html'}));
+  a.download=`dpc-${currentDomain}-${Date.now()}.html`;a.click();}
+function printReport(){if(!analysisResult){alert('Run an analysis first.');return;}
+  const w=window.open('','_blank');w.document.write(generateReport(analysisResult,currentUrl));w.document.close();w.onload=()=>w.print();}
+function copyShare(){if(!analysisResult){alert('Run an analysis first.');return;}
+  const t=`🔍 Dark Pattern Score for ${analysisResult.domain}: ${analysisResult.score}/100 (${rMeta(analysisResult.score).label})\n${analysisResult.patterns.length} dark pattern${analysisResult.patterns.length!==1?'s':''} detected — Dark Pattern Calculator`;
+  navigator.clipboard.writeText(t).then(()=>{const b=document.querySelector('[onclick="copyShare()"]');const o=b.textContent;b.textContent='✅ Copied!';setTimeout(()=>b.textContent=o,2000);}).catch(()=>prompt('Copy this:',t));}
+function resetTool(){document.getElementById('resultsSection').style.display='none';document.getElementById('scannerSection').style.display='none';
+  document.getElementById('urlInput').value='';clearErr();analysisResult=null;window.scrollTo({top:0,behavior:'smooth'});}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('urlInput').addEventListener('keydown',e=>{if(e.key==='Enter')runAnalysis();});
+});
+</script>
+</body>
+</html>

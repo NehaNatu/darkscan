@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Industry Leaderboard — Dark Pattern Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#060608;--bg2:#0d0d11;--bg3:#131318;--bg4:#1a1a22;--glass:rgba(255,255,255,0.035);--glass2:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--text:#eeeae2;--muted:#6b6966;--dim:#333230;--accent:#6c63ff;--accent2:#a78bfa;--red:#ff4757;--amber:#ffa94d;--yellow:#ffe066;--green:#51cf66;--font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;--rsm:8px;--rmd:12px;--rlg:18px;--rxl:24px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 800px 500px at 80% 0%,rgba(108,99,255,0.07) 0%,transparent 70%),
+    radial-gradient(ellipse 500px 400px at 0% 90%,rgba(255,71,87,0.04) 0%,transparent 60%);}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(108,99,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,0.03) 1px,transparent 1px);background-size:60px 60px;}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);margin-bottom:56px;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.nav-orb{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#ff6b9d);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 20px rgba(108,99,255,0.4);}
+.nav-name{font-size:15px;font-weight:600;letter-spacing:-0.3px}
+.nav-back{font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.nav-back:hover{color:var(--text)}
+
+/* Your site banner */
+#yourSiteBanner{display:none;margin-bottom:36px}
+.ysb{background:linear-gradient(135deg,rgba(108,99,255,0.12),rgba(255,107,157,0.08));
+  border:1px solid rgba(108,99,255,0.3);border-radius:var(--rxl);padding:28px 32px;
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.ysb-icon{font-size:36px;flex-shrink:0}
+.ysb-info{flex:1;min-width:0}
+.ysb-label{font-size:11px;font-family:var(--mono);color:var(--accent2);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.ysb-domain{font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px}
+.ysb-sub{font-size:13px;color:var(--muted);line-height:1.6}
+.ysb-score{text-align:center;flex-shrink:0}
+.ysb-score-num{font-size:48px;font-weight:700;line-height:1;letter-spacing:-2px}
+.ysb-score-label{font-size:12px;font-family:var(--mono);color:var(--muted)}
+.ysb-rating{font-size:11px;font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;display:inline-block;margin-top:6px;}
+.ysb-cta{font-size:13px;color:var(--accent2);text-decoration:none;border:1px solid rgba(108,99,255,0.3);border-radius:var(--rmd);padding:10px 18px;white-space:nowrap;transition:all 0.2s;display:inline-block}
+.ysb-cta:hover{background:rgba(108,99,255,0.1);border-color:rgba(108,99,255,0.5)}
+
+/* Page header */
+.page-header{margin-bottom:40px}
+.page-eyebrow{font-family:var(--mono);font-size:11px;color:var(--accent2);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.page-title{font-size:clamp(28px,5vw,48px);font-weight:700;letter-spacing:-1.5px;margin-bottom:10px;
+  background:linear-gradient(135deg,#fff,rgba(255,255,255,0.6));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.page-sub{font-size:15px;color:var(--muted);line-height:1.65;max-width:580px}
+
+/* Filter tabs */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.ftab{font-size:12px;font-family:var(--mono);color:var(--muted);border:1px solid var(--border);border-radius:20px;
+  padding:6px 14px;cursor:pointer;background:var(--glass);transition:all 0.15s;}
+.ftab:hover{border-color:var(--border2);color:var(--text)}
+.ftab.active{background:rgba(108,99,255,0.12);border-color:rgba(108,99,255,0.4);color:var(--accent2)}
+
+/* Main table */
+.lb-table-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--rxl);overflow:hidden;margin-bottom:28px}
+.lb-table-head{padding:16px 24px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:48px 1fr 120px 120px 80px;gap:12px;align-items:center;font-size:11px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+.lb-row{display:grid;grid-template-columns:48px 1fr 120px 120px 80px;gap:12px;align-items:center;
+  padding:14px 24px;border-bottom:1px solid var(--border);transition:background 0.15s;position:relative;}
+.lb-row:last-child{border-bottom:none}
+.lb-row:hover{background:rgba(255,255,255,0.02)}
+.lb-row.highlight{background:rgba(108,99,255,0.06);border-left:3px solid var(--accent);}
+.lb-rank{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:center}
+.lb-rank.gold{color:#f5c518;font-weight:700;font-size:16px}
+.lb-rank.silver{color:#aaa;font-weight:700;font-size:15px}
+.lb-rank.bronze{color:#cd7f32;font-weight:700;font-size:14px}
+.lb-site{}
+.lb-site-name{font-size:14px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.lb-site-cat{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.you-badge{font-size:9px;font-family:var(--mono);background:rgba(108,99,255,0.2);color:var(--accent2);
+  border:1px solid rgba(108,99,255,0.3);border-radius:20px;padding:1px 7px;letter-spacing:0.5px}
+.lb-score-cell{font-family:var(--mono);font-size:16px;font-weight:700}
+.lb-bar-cell{}
+.lb-mini-bar{height:5px;border-radius:3px;max-width:100px}
+.lb-rating-cell{font-size:10px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;
+  padding:3px 8px;border-radius:20px;display:inline-block;text-align:center}
+@media(max-width:700px){
+  .lb-table-head{grid-template-columns:36px 1fr 70px 60px}
+  .lb-row{grid-template-columns:36px 1fr 70px 60px}
+  .lb-bar-cell{display:none}
+}
+
+/* Industry averages */
+.ind-section{margin-bottom:28px}
+.sec-title{font-size:20px;font-weight:600;letter-spacing:-0.5px;margin-bottom:6px}
+.sec-sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.ind-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.ind-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--rlg);padding:18px;
+  transition:all 0.2s;cursor:default}
+.ind-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.ind-name{font-size:11px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px}
+.ind-score{font-size:28px;font-weight:700;margin-bottom:4px;letter-spacing:-1px}
+.ind-label{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:10px}
+.ind-bar{height:4px;border-radius:2px}
+.ind-card.highlight-ind{border-color:rgba(108,99,255,0.4);background:rgba(108,99,255,0.05)}
+
+/* Highlights (best/worst) */
+.highlights{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+@media(max-width:600px){.highlights{grid-template-columns:1fr}}
+.hl-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--rxl);overflow:hidden}
+.hl-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.hl-icon{font-size:18px}
+.hl-title{font-size:14px;font-weight:600}
+.hl-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.hl-row{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.hl-row:last-child{border-bottom:none}
+.hl-row:hover{background:var(--glass2)}
+.hl-rank-num{font-family:var(--mono);font-size:12px;color:var(--muted);width:24px;flex-shrink:0}
+.hl-site{flex:1;padding:0 12px}
+.hl-site-name{font-size:13px;font-weight:500;margin-bottom:1px}
+.hl-site-cat{font-size:11px;color:var(--muted)}
+.hl-score{font-family:var(--mono);font-size:15px;font-weight:600;text-align:right}
+.hl-sbar{height:3px;border-radius:2px;margin-top:4px;margin-left:auto}
+
+footer{border-top:1px solid var(--border);padding-top:26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);font-family:var(--mono);}
+footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="nav-logo" href="index.html">
+    <div class="nav-orb">🔍</div>
+    <span class="nav-name">Dark Pattern Calculator</span>
+  </a>
+  <a class="nav-back" href="index.html">← Scan a website</a>
+</nav>
+
+<!-- Your scanned site banner -->
+<div id="yourSiteBanner">
+  <div class="ysb">
+    <div class="ysb-icon" id="ysbIcon">🔍</div>
+    <div class="ysb-info">
+      <div class="ysb-label">Your scanned site</div>
+      <div class="ysb-domain" id="ysbDomain"></div>
+      <div class="ysb-sub" id="ysbSub"></div>
+    </div>
+    <div class="ysb-score">
+      <div class="ysb-score-num" id="ysbScore"></div>
+      <div class="ysb-score-label">/100</div>
+      <div class="ysb-rating" id="ysbRating"></div>
+    </div>
+    <a class="ysb-cta" href="index.html">↺ Scan another site</a>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="page-eyebrow">📊 Industry Data</div>
+  <div class="page-title">Dark Pattern Leaderboard</div>
+  <p class="page-sub">See how popular websites rank on UX ethics. Lower score = more ethical. Data based on public research, regulatory reports, and consumer complaints.</p>
+</div>
+
+<!-- Filter tabs -->
+<div class="filter-row" id="filterRow">
+  <div class="ftab active" data-filter="all" onclick="setFilter('all')">All Industries</div>
+  <div class="ftab" data-filter="travel" onclick="setFilter('travel')">Travel</div>
+  <div class="ftab" data-filter="social" onclick="setFilter('social')">Social Media</div>
+  <div class="ftab" data-filter="ecommerce" onclick="setFilter('ecommerce')">E-commerce</div>
+  <div class="ftab" data-filter="streaming" onclick="setFilter('streaming')">Streaming</div>
+  <div class="ftab" data-filter="saas" onclick="setFilter('saas')">SaaS / Apps</div>
+  <div class="ftab" data-filter="ethical" onclick="setFilter('ethical')">Most Ethical</div>
+</div>
+
+<!-- Main table -->
+<div class="lb-table-card">
+  <div class="lb-table-head">
+    <div style="text-align:center">Rank</div>
+    <div>Website</div>
+    <div>Score</div>
+    <div>Pattern Level</div>
+    <div>Risk</div>
+  </div>
+  <div id="lbTableBody"></div>
+</div>
+
+<!-- Highlights -->
+<div class="highlights">
+  <div class="hl-card">
+    <div class="hl-header"><span class="hl-icon">🏆</span><div><div class="hl-title">Most Ethical</div><div class="hl-sub">Lowest dark pattern scores</div></div></div>
+    <div id="bestList"></div>
+  </div>
+  <div class="hl-card">
+    <div class="hl-header"><span class="hl-icon">⚠️</span><div><div class="hl-title">Worst Offenders</div><div class="hl-sub">Highest manipulation scores</div></div></div>
+    <div id="worstList"></div>
+  </div>
+</div>
+
+<!-- Industry averages -->
+<div class="ind-section">
+  <div class="sec-title">Industry Averages</div>
+  <div class="sec-sub">Average dark pattern score by industry category. Higher = more manipulative. The global average across all sites is 42/100.</div>
+  <div class="ind-grid" id="indGrid"></div>
+</div>
+
+<footer>
+  <span>Dark Pattern Calculator · Industry Leaderboard · Data for awareness</span>
+  <span><a href="index.html">← Back to Scanner</a> · <a href="https://www.deceptive.design" target="_blank">deceptive.design</a></span>
+</footer>
+</div>
+
+<script>
+'use strict';
+
+// Full site list
+const ALL_SITES = [
+  // Travel
+  {name:'Ryanair',domain:'ryanair.com',score:83,industry:'travel',cat:'Airlines'},
+  {name:'Ticketmaster',domain:'ticketmaster.com',score:79,industry:'travel',cat:'Events'},
+  {name:'Wish',domain:'wish.com',score:79,industry:'ecommerce',cat:'E-commerce'},
+  {name:'Booking.com',domain:'booking.com',score:75,industry:'travel',cat:'Travel'},
+  {name:'Shein',domain:'shein.com',score:74,industry:'ecommerce',cat:'Fashion'},
+  {name:'AliExpress',domain:'aliexpress.com',score:71,industry:'ecommerce',cat:'E-commerce'},
+  {name:'Hotels.com',domain:'hotels.com',score:60,industry:'travel',cat:'Travel'},
+  {name:'Expedia',domain:'expedia.com',score:58,industry:'travel',cat:'Travel'},
+  {name:'Airbnb',domain:'airbnb.com',score:50,industry:'travel',cat:'Travel'},
+  {name:'TripAdvisor',domain:'tripadvisor.com',score:44,industry:'travel',cat:'Travel'},
+  // Social
+  {name:'Facebook',domain:'facebook.com',score:81,industry:'social',cat:'Social Media'},
+  {name:'TikTok',domain:'tiktok.com',score:77,industry:'social',cat:'Social Media'},
+  {name:'Instagram',domain:'instagram.com',score:73,industry:'social',cat:'Social Media'},
+  {name:'Snapchat',domain:'snapchat.com',score:66,industry:'social',cat:'Social Media'},
+  {name:'Twitter / X',domain:'x.com',score:62,industry:'social',cat:'Social Media'},
+  {name:'Pinterest',domain:'pinterest.com',score:42,industry:'social',cat:'Social Media'},
+  // Ecommerce
+  {name:'Amazon',domain:'amazon.com',score:63,industry:'ecommerce',cat:'E-commerce'},
+  {name:'eBay',domain:'ebay.com',score:46,industry:'ecommerce',cat:'E-commerce'},
+  {name:'Etsy',domain:'etsy.com',score:34,industry:'ecommerce',cat:'E-commerce'},
+  // Streaming
+  {name:'Hulu',domain:'hulu.com',score:52,industry:'streaming',cat:'Streaming'},
+  {name:'Amazon Prime',domain:'primevideo.com',score:50,industry:'streaming',cat:'Streaming'},
+  {name:'YouTube',domain:'youtube.com',score:48,industry:'streaming',cat:'Video'},
+  {name:'Netflix',domain:'netflix.com',score:47,industry:'streaming',cat:'Streaming'},
+  {name:'Disney+',domain:'disneyplus.com',score:41,industry:'streaming',cat:'Streaming'},
+  {name:'Spotify',domain:'spotify.com',score:44,industry:'streaming',cat:'Music'},
+  {name:'Twitch',domain:'twitch.tv',score:40,industry:'streaming',cat:'Video'},
+  // SaaS
+  {name:'Duolingo',domain:'duolingo.com',score:59,industry:'saas',cat:'Education'},
+  {name:'LinkedIn',domain:'linkedin.com',score:61,industry:'saas',cat:'Professional'},
+  {name:'Roblox',domain:'roblox.com',score:63,industry:'saas',cat:'Gaming'},
+  {name:'Adobe',domain:'adobe.com',score:56,industry:'saas',cat:'Creative'},
+  {name:'PayPal',domain:'paypal.com',score:46,industry:'saas',cat:'Finance'},
+  {name:'Zoom',domain:'zoom.us',score:32,industry:'saas',cat:'Productivity'},
+  {name:'Slack',domain:'slack.com',score:30,industry:'saas',cat:'Productivity'},
+  {name:'Microsoft',domain:'microsoft.com',score:38,industry:'saas',cat:'Software'},
+  {name:'Notion',domain:'notion.so',score:26,industry:'saas',cat:'Productivity'},
+  {name:'Figma',domain:'figma.com',score:22,industry:'saas',cat:'Design'},
+  {name:'Apple',domain:'apple.com',score:28,industry:'saas',cat:'Technology'},
+  {name:'Steam',domain:'steampowered.com',score:28,industry:'saas',cat:'Gaming'},
+  // Ethical
+  {name:'Stack Overflow',domain:'stackoverflow.com',score:20,industry:'ethical',cat:'Dev Community'},
+  {name:'GitHub',domain:'github.com',score:18,industry:'ethical',cat:'Dev Tools'},
+  {name:'BBC',domain:'bbc.com',score:20,industry:'ethical',cat:'News'},
+  {name:'DuckDuckGo',domain:'duckduckgo.com',score:12,industry:'ethical',cat:'Search'},
+  {name:'Mozilla',domain:'mozilla.org',score:10,industry:'ethical',cat:'Open Source'},
+  {name:'Archive.org',domain:'archive.org',score:9,industry:'ethical',cat:'Non-profit'},
+  {name:'Signal',domain:'signal.org',score:5,industry:'ethical',cat:'Messaging'},
+  {name:'Wikipedia',domain:'wikipedia.org',score:7,industry:'ethical',cat:'Knowledge'},
+];
+
+const INDUSTRY_AVGS = [
+  {name:'Airlines',score:72,industry:'travel'},
+  {name:'Social Media',score:68,industry:'social'},
+  {name:'E-commerce',score:60,industry:'ecommerce'},
+  {name:'Gaming',score:56,industry:'saas'},
+  {name:'Streaming',score:50,industry:'streaming'},
+  {name:'SaaS / Apps',score:42,industry:'saas'},
+  {name:'News Media',score:38,industry:'ethical'},
+  {name:'Gov / Non-profit',score:14,industry:'ethical'},
+];
+
+function scoreColor(s){return s>=70?'#ff4757':s>=50?'#ffa94d':s>=30?'#ffe066':'#51cf66';}
+function ratingLabel(s){
+  if(s<=20)return{l:'ETHICAL',c:'#51cf66',b:'rgba(81,207,102,0.1)',brd:'rgba(81,207,102,0.3)'};
+  if(s<=40)return{l:'QUESTIONABLE',c:'#ffe066',b:'rgba(255,224,102,0.08)',brd:'rgba(255,224,102,0.2)'};
+  if(s<=60)return{l:'MANIPULATIVE',c:'#ffa94d',b:'rgba(255,169,77,0.1)',brd:'rgba(255,169,77,0.25)'};
+  if(s<=80)return{l:'SEVERE',c:'#ff6b6b',b:'rgba(255,107,107,0.1)',brd:'rgba(255,107,107,0.25)'};
+  return{l:'PREDATORY',c:'#ff4757',b:'rgba(255,71,87,0.1)',brd:'rgba(255,71,87,0.25)'};
+}
+
+// Read URL params — injected by index.html when user clicks "See Industry Rank"
+const params = new URLSearchParams(window.location.search);
+const scannedDomain = params.get('domain') || '';
+const scannedScore  = parseInt(params.get('score') || '0');
+const scannedLabel  = params.get('label') || '';
+const scannedPats   = parseInt(params.get('patterns') || '0');
+
+let currentFilter = 'all';
+
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.toggle('active',t.dataset.filter===f));
+  renderTable();
+}
+
+function renderTable(){
+  // Build combined list — inject scanned site if not already in list
+  let sites = [...ALL_SITES];
+  const alreadyIn = sites.find(s=>s.domain===scannedDomain);
+
+  if(scannedDomain && !alreadyIn && scannedScore>0){
+    sites.push({name:scannedDomain,domain:scannedDomain,score:scannedScore,industry:'scanned',cat:'Scanned by you',isYours:true});
+  }
+
+  // Filter
+  let filtered = currentFilter==='all' ? sites : currentFilter==='ethical'
+    ? sites.filter(s=>s.score<=25)
+    : sites.filter(s=>s.industry===currentFilter);
+
+  // Sort by score descending (worst first, like a rogues gallery)
+  filtered.sort((a,b)=>b.score-a.score);
+
+  const body = document.getElementById('lbTableBody');
+  if(!filtered.length){body.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:13px">No sites in this category.</div>';return;}
+
+  body.innerHTML = filtered.map((s,i)=>{
+    const isYou = s.domain===scannedDomain||s.isYours;
+    const sc = scoreColor(s.score);
+    const rl = ratingLabel(s.score);
+    const rank = i+1;
+    const rankCls = rank===1?'gold':rank===2?'silver':rank===3?'bronze':'';
+    const rankTxt = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
+    return`<div class="lb-row${isYou?' highlight':''}">
+      <div class="lb-rank ${rankCls}">${rankTxt}</div>
+      <div class="lb-site">
+        <div class="lb-site-name">${s.name}${isYou?'<span class="you-badge">YOU</span>':''}</div>
+        <div class="lb-site-cat">${s.cat}</div>
+      </div>
+      <div class="lb-score-cell" style="color:${sc}">${s.score}</div>
+      <div class="lb-bar-cell"><div class="lb-mini-bar" style="background:${sc};width:${s.score}%"></div></div>
+      <div><span class="lb-rating-cell" style="background:${rl.b};color:${rl.c};border:1px solid ${rl.brd}">${rl.l}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderHighlights(){
+  const sorted=[...ALL_SITES].sort((a,b)=>a.score-b.score);
+  const best=sorted.slice(0,5);
+  const worst=[...ALL_SITES].sort((a,b)=>b.score-a.score).slice(0,5);
+  const makeRow=(s,i)=>{const sc=scoreColor(s.score);return`<div class="hl-row">
+    <div class="hl-rank-num">#${i+1}</div>
+    <div class="hl-site"><div class="hl-site-name">${s.name}</div><div class="hl-site-cat">${s.cat}</div></div>
+    <div class="hl-score" style="color:${sc}">${s.score}<div class="hl-sbar" style="background:${sc};width:${s.score}%"></div></div>
+  </div>`;};
+  document.getElementById('bestList').innerHTML=best.map(makeRow).join('');
+  document.getElementById('worstList').innerHTML=worst.map(makeRow).join('');
+}
+
+function renderIndustryAvgs(){
+  // Highlight the industry of the scanned site
+  const scannedSite=ALL_SITES.find(s=>s.domain===scannedDomain);
+  const scannedIndustry=scannedSite?.industry||'';
+  document.getElementById('indGrid').innerHTML=INDUSTRY_AVGS.map(ind=>{
+    const sc=scoreColor(ind.score);
+    const rl=ratingLabel(ind.score);
+    const isMatch=ind.industry===scannedIndustry;
+    return`<div class="ind-card${isMatch?' highlight-ind':''}">
+      ${isMatch&&scannedDomain?`<div style="font-size:10px;font-family:var(--mono);color:var(--accent2);margin-bottom:6px">▲ Your site's industry</div>`:''}
+      <div class="ind-name">${ind.name}</div>
+      <div class="ind-score" style="color:${sc}">${ind.score}</div>
+      <div class="ind-label" style="color:${rl.c}">${rl.l}</div>
+      <div class="ind-bar" style="background:${sc};width:${ind.score}%"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderYourSiteBanner(){
+  if(!scannedDomain||!scannedScore)return;
+  const banner=document.getElementById('yourSiteBanner');
+  banner.style.display='block';
+
+  const rl=ratingLabel(scannedScore);
+  const sc=scoreColor(scannedScore);
+  const icon=scannedScore>=70?'🚨':scannedScore>=50?'⚠️':scannedScore>=30?'🟡':'✅';
+
+  document.getElementById('ysbIcon').textContent=icon;
+  document.getElementById('ysbDomain').textContent=scannedDomain;
+
+  // Where does it rank?
+  const allSorted=[...ALL_SITES].sort((a,b)=>b.score-a.score);
+  const rankPos=allSorted.findIndex(s=>s.score<=scannedScore)+1;
+  const pct=Math.round((rankPos/allSorted.length)*100);
+  document.getElementById('ysbSub').textContent=
+    `${scannedPats} dark pattern${scannedPats!==1?'s':''} detected · Ranks #${rankPos} of ${allSorted.length} sites tracked · `+
+    (scannedScore<=25?'Better than most sites! Great ethical UX.':
+     scannedScore<=45?`Better than ${100-pct}% of sites tracked.`:
+     scannedScore<=65?`Worse than ${pct}% of sites tracked.`:
+     `In the bottom ${100-pct}% — significant remediation needed.`);
+
+  document.getElementById('ysbScore').textContent=scannedScore;
+  document.getElementById('ysbScore').style.color=sc;
+
+  const ratingEl=document.getElementById('ysbRating');
+  ratingEl.textContent=rl.l;
+  ratingEl.style.cssText=`background:${rl.b};color:${rl.c};border:1px solid ${rl.brd};font-size:11px;font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:20px;display:inline-block;margin-top:6px;`;
+}
+
+// Init
+renderYourSiteBanner();
+renderTable();
+renderHighlights();
+renderIndustryAvgs();
+</script>
+</body>
+</html>
